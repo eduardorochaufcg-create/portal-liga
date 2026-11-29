@@ -138,6 +138,7 @@ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' he
   <button class="sec" onclick="fecharEdicao()" style="margin-top:8px">Fechar</button>
 </div></div>
 
+<script src="agenda.js"></script>
 <script>
 // >>> Cole aqui o endereço da implantação do Apps Script (termina em /exec)
 var API_URL = 'https://script.google.com/macros/s/AKfycbxhBFjwkZmSwzvWfc10eSRwpx-9QBI78NqCTuFejOVAKqu4bjtVhulQ8bm0G8_7A9DISw/exec';
@@ -219,12 +220,15 @@ function desenhar() {
   $('tNome').textContent = D.papel === 'gestao' ? (D.dono ? 'Gestor' : (D.superG ? 'Diretoria Geral · ' : 'Diretoria · ') + D.nome) : 'Olá, ' + D.nome;
   $('tSub').textContent = D.papel === '2fa' ? 'Verificação' : 'Atualizado ' + D.atualizado;
   if (D.papel === '2fa') return tela2fa();
+  agIniciar();
   if (D.papel === 'gestao') telaGestao(); else telaMembro();
 }
 
 /* ---------- MEMBRO ---------- */
 function telaMembro() {
-  var e = D.eu, h = grupo();
+  var e = D.eu, h = agTabsMembro();
+if (agEhSecao(aba)) { $('conteudo').innerHTML = h + agCorpo(aba); agPos(aba); return; }
+h += grupo();
   if (D.afast) h += '<div class="aviso"><b>Você está afastado(a) da liga.</b> ' + (D.afast.fim ? 'Seu afastamento vai até <b>' + esc(D.afast.fim) + '</b> (' + (D.afast.dias >= 0 ? 'faltam ' + D.afast.dias + ' dia(s)' : 'prazo vencido') + '). ' : '') + 'O formulário de retorno chega nas últimas semanas.</div>';
   h += '<div class="card" style="text-align:center"><div class="mut">Sua pontuação</div><div class="big">' + esc(e.pontos) + '</div><div style="margin:10px 0">' + pill(e.status) + '</div>' +
     '<div class="bar"><i style="width:' + Math.max(0, Math.min(100, e.pontos)) + '%"></i></div>' +
@@ -239,6 +243,7 @@ function telaMembro() {
 
 /* ---------- DIRETORIA e GESTOR ---------- */
 function telaGestao() {
+  if (agEhSecao(aba)) { $('conteudo').innerHTML = agTabsGestao() + agCorpo(aba); agPos(aba); return; }
   var antigo = !D.alvosParecer;   // servidor (Apps Script) ainda sem a versão nova
   if (antigo) { D.alvosParecer = []; D.pareceres = []; }
   var k = D.kpis, g = D.dono, h = grupo();
@@ -251,8 +256,7 @@ function telaGestao() {
       '<div class="kpi"><small>Pontos (média)</small><b>' + k.mediaPontos + '</b></div><div class="kpi"><small>Em risco</small><b>' + k.risco + '</b></div>' +
       '<div class="kpi"><small>Afastados</small><b>' + k.afastados + '</b></div><div class="kpi"><small>Reuniões · mês ' + D.mes + '</small><b>' + D.reunioes + '</b></div></div>';
   }
-  h += '<div class="tabs">' + [['geral', 'Visão geral'], ['pessoas', 'Integrantes'], ['pareceres', 'Pareceres'], ['afast', 'Afastados']].map(function (t) {
-    return '<button class="' + (aba === t[0] ? 'on' : '') + '" onclick="aba=\'' + t[0] + '\';telaGestao()">' + t[1] + '</button>'; }).join('') + '</div>';
+h += agTabsGestao();
   h += aba === 'geral' ? abaGeral() : aba === 'pessoas' ? abaPessoas() : aba === 'pareceres' ? abaPareceres() : abaAfast();
   $('conteudo').innerHTML = h;
   if (aba === 'pessoas') filtrar();
